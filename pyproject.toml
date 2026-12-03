@@ -115,17 +115,12 @@ partial_branches = [
 # The dev dependency group (nox, virtualenv) pulls in filelock and platformdirs
 # as transitive dependencies. The security-fixed versions of both packages
 # (filelock >=4.2.12, platformdirs >=4.14.0) require Python >=3.11, so the
-# lockfile resolution for Python <3.11 would pin vulnerable versions.
-#
-# Restricting the resolution environments to Python >=3.11 is safe because:
-#   • The library itself has zero runtime dependencies — it works on 3.10+
-#     without the lockfile.
-#   • nox orchestrates the test matrix; nox itself runs on the host interpreter
-#     (>=3.11) and creates separate virtualenvs for 3.10 targets.
-environments = ["python_version >= '3.11'"]
+# overrides are environment-marked to allow the resolver to pick the older
+# (compatible) versions for the Python 3.10 resolution split while enforcing
+# the security-fixed versions on >=3.11, where the dev tools actually run.
 override-dependencies = [
-  "filelock>=4.2.12",
-  "platformdirs>=4.14.0",
+  "filelock>=4.2.12; python_version >= '3.11'",
+  "platformdirs>=4.14.0; python_version >= '3.11'",
   "python-discovery>=1.9.9",
 ]
 
